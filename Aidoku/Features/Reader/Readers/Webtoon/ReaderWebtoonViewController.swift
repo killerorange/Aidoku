@@ -68,6 +68,8 @@ class ReaderWebtoonViewController: ZoomableCollectionViewController {
     private(set) var isAutoScrolling = false {
         didSet {
             guard isAutoScrolling != oldValue else { return }
+            // keep the screen awake while auto scrolling, since the user isn't touching it
+            UIApplication.shared.isIdleTimerDisabled = isAutoScrolling
             onAutoScrollStateChange?(isAutoScrolling)
         }
     }
@@ -652,7 +654,6 @@ extension ReaderWebtoonViewController {
                 }
             }
         }
-        // a missing path means the bottom of the screen is past the last page
         let bottomPath = getCurrentPagePath(pos: .bottom)
 
         // mark the current chapter completed at the end of its own section, which isn't
@@ -661,7 +662,8 @@ extension ReaderWebtoonViewController {
             let chapter,
             let chapterIndex = chapters.firstIndex(of: chapter),
             let chapterPages = pages[safe: chapterIndex],
-            bottomPath == nil || (bottomPath?.section == chapterIndex && bottomPath?.item == chapterPages.count - 1)
+            let bottomPath,
+            bottomPath.section == chapterIndex && bottomPath.item == chapterPages.count - 1
         {
             delegate?.setCompleted()
         }
